@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro's</title>
+<style>
+  :root { --bg: #f6f5f2; --ink: #1d1b19; --muted: #6f6a64; --card: #fff; --line: #e6e2dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 18px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  input { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; min-width: 240px; background: #fff; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; font-size: 14px; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .card .stripe { height: 6px; background: var(--c, #999); }
+  .card .body { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .card h2 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card p { margin: 0; color: var(--muted); line-height: 1.45; }
+  .status { font-size: 12px; font-weight: 600; background: #fff4d6; color: #7a5a00; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .auto { font-size: 12px; color: var(--muted); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 12px; background: var(--bg); padding: 3px 8px; border-radius: 999px; color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .links a { font-size: 13px; color: var(--ink); background: var(--bg); padding: 4px 10px; border-radius: 6px; text-decoration: none; }
+  .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .actions a { text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 16px; border-radius: 999px; }
+  .open { background: var(--ink); color: #fff; }
+  .repo { border: 1px solid var(--line); color: var(--ink); }
+  .empty { color: var(--muted); }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar">
+    <input id="q" placeholder="Zoeken…" autofocus>
+    <div id="chips" class="bar" style="margin:0"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer id="foot"></footer>
+</div>
+<script src="retros.js"></script>
+<script>
+(function () {
+  const D = window.RETRO_DASHBOARD;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let items = D.retros.slice();
+  let activeTag = null;
+
+  $("title").textContent = D.title;
+  $("sub").textContent = D.subtitle;
+  document.title = D.title;
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase();
+    const tags = [...new Set(items.flatMap((r) => r.tags || []))].sort();
+    $("chips").innerHTML = tags.map((t) => `<button class="chip ${t === activeTag ? "on" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+    const shown = items.filter((r) =>
+      (!activeTag || (r.tags || []).includes(activeTag)) &&
+      (!q || [r.name, r.description, ...(r.tags || [])].join(" ").toLowerCase().includes(q)));
+    $("grid").innerHTML = shown.length ? shown.map((r) => `
+      <article class="card" style="--c:${esc(r.colour || "#999")}">
+        <div class="stripe"></div>
+        <div class="body">
+          <h2>${esc(r.name)} ${r.status ? `<span class="status">${esc(r.status)}</span>` : ""}</h2>
+          <p>${esc(r.description)}</p>
+          ${r.auto ? `<span class="auto">Automatisch gevonden via GitHub-topic</span>` : ""}
+          ${(r.tags || []).length ? `<div class="tags">${r.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+          ${(r.links || []).length ? `<div class="links">${r.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}
+          <div class="actions">
+            ${r.url ? `<a class="open" href="${esc(r.url)}">Openen</a>` : ""}
+            ${r.repo ? `<a class="repo" href="https://github.com/${esc(r.repo)}">Repo</a>` : ""}
+          </div>
+        </div>
+      </article>`).join("") : `<p class="empty">Niets gevonden.</p>`;
+  }
+
+  $("q").addEventListener("input", render);
+  $("chips").addEventListener("click", (e) => {
+    const t = e.target.dataset.t; if (!t) return;
+    activeTag = activeTag === t ? null : t; render();
+  });
+
+  async function discover() {
+    if (!D.autoDiscover || !D.githubUser) return;
+    try {
+      const res = await fetch(`https://api.github.com/users/${D.githubUser}/repos?per_page=100`);
+      if (!res.ok) throw new Error(res.status);
+      const repos = await res.json();
+      const known = new Set(items.map((r) => (r.repo || "").toLowerCase()));
+      repos.filter((r) => (r.topics || []).includes(D.autoDiscover.topic) && !known.has(r.full_name.toLowerCase()))
+        .forEach((r) => items.push({
+          name: r.name.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          description: r.description || "",
+          url: r.homepage || (r.has_pages ? `https://${D.githubUser.toLowerCase()}.github.io/${r.name}/` : r.html_url),
+          repo: r.full_name,
+          tags: (r.topics || []).filter((t) => t !== D.autoDiscover.topic),
+          colour: "#888",
+          auto: true
+        }));
+      $("foot").textContent = `Repo's met topic "${D.autoDiscover.topic}" worden automatisch toegevoegd.`;
+      render();
+    } catch (e) {
+      $("foot").textContent = "GitHub niet bereikbaar; alleen de handmatige lijst wordt getoond.";
+    }
+  }
+
+  render();
+  discover();
+})();
+</script>
+</body>
+</html>
