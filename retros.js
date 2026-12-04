@@ -23,12 +23,9 @@ window.RETRO_DASHBOARD = {
       url: "https://machaelb.github.io/mm-retro/",
       repo: "MachaelB/mm-retro",
       tags: ["laagdrempelig", "sprint-retro"],
-      colour: "#d7262e",
-      // Snelkoppelingen naar specifieke teams/klanten (optioneel)
-      links: [
-        { label: "DISA · Sprint 4", url: "https://machaelb.github.io/mm-retro/?retro=disa-sprint-4" },
-        { label: "Mendix · Sprint 5", url: "https://machaelb.github.io/mm-retro/?retro=mendix-sprint-5" }
-      ]
+      colour: "#d7262e"
+      // Optioneel: snelkoppelingen naar specifieke teams/klanten, bijv.
+      // links: [{ label: "Team X · Sprint 3", url: "https://machaelb.github.io/mm-retro/?retro=team-x-sprint-3" }]
     },
     {
       name: "D&D Retro",
