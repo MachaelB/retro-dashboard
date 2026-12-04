@@ -11,7 +11,7 @@ window.RETRO_DASHBOARD = {
   retros: [
     {
       name: "Retros Against Humanity",
-      description: "Kaartspel-retro. Decks: origineel en GCP Tech.",
+      description: "Kaartspel-retro met decks Cloud Programma, GCP en GCP-G (versleuteld).",
       url: "https://machaelb.github.io/retros-against-humanity/",
       repo: "MachaelB/retros-against-humanity",
       tags: ["spel", "energizer"],
@@ -28,13 +28,12 @@ window.RETRO_DASHBOARD = {
       // links: [{ label: "Team X · Sprint 3", url: "https://machaelb.github.io/mm-retro/?retro=team-x-sprint-3" }]
     },
     {
-      name: "D&D Retro",
-      description: "Dungeons & Dragons-retro, gevuld met data per retro.",
-      url: "",
-      repo: "",
-      tags: ["thema"],
-      colour: "#7b2cbf",
-      status: "In ontwikkeling"
+      name: "Tavern Retro",
+      description: "Fantasy-rollenspelretro: helden, de sprint als reis, monsters, vallen en schatten. Campagnes versleuteld per team.",
+      url: "https://machaelb.github.io/tavern-retro/",
+      repo: "MachaelB/tavern-retro",
+      tags: ["thema", "rollenspel"],
+      colour: "#7b2cbf"
     }
   ]
 };
